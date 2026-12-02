@@ -41,20 +41,25 @@ test('Demo pages work at mobile widths without horizontal overflow',async({page}
   }
 });
 
-test('portfolio 3D hero renders and supports reduced motion and keyboard controls', async ({page})=>{
+
+test('workspace showcases all projects with matching demo links and keyboard depth controls', async ({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('http://127.0.0.1:8000/');
-  const canvas=page.locator('#sculpture');
-  await expect(canvas).toBeVisible();
-  await expect(page.locator('#scene-toggle')).toHaveText('Play rotation');
-  const before=await canvas.evaluate(c=>c.toDataURL());
-  await canvas.focus();
+  await expect(page.locator('#ws-stage')).toBeVisible();
+  await expect(page.locator('.ws-tab')).toHaveCount(6);
+  await page.getByRole('button',{name:'02 Orbit'}).click();
+  await expect(page.locator('#ws-project-name')).toHaveText('Orbit');
+  await expect(page.locator('#ws-open')).toHaveAttribute('href','https://harshith-orbit-analytics.onrender.com');
+  await page.getByRole('button',{name:'03 ProofStack'}).click();
+  await expect(page.locator('#ws-open')).toHaveAttribute('href','demos/proofstack.html');
+  await page.locator('#ws-stage').focus();
   await page.keyboard.press('ArrowRight');
-  expect(await canvas.evaluate(c=>c.toDataURL())).not.toBe(before);
-  await page.locator('#scene-reset').click();
-  expect(await canvas.evaluate(c=>c.toDataURL())).toBe(before);
+  expect(await page.locator('#ws-assembly').evaluate(e=>e.style.getPropertyValue('--ws-y'))).toBe('3deg');
+  await page.locator('#ws-reset').click();
+  expect(await page.locator('#ws-assembly').evaluate(e=>e.style.getPropertyValue('--ws-y'))).toBe('0deg');
   await expect(page.locator('.diagram')).toHaveCount(6);
   await expect(page.locator('.console-body')).toContainText('Python · Java · C · C++');
   await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#ws-stage')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
