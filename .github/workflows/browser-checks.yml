@@ -20,4 +20,11 @@ jobs:
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/portfolio-http.log 2>&1 &
           for i in $(seq 1 20); do curl --fail --silent http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          npx playwright test demos/browser.spec.mjs --workers=1
+          npx playwright test demos/browser.spec.mjs demos/visual.spec.mjs --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-visual-evidence
+          path: visual-evidence/
+          if-no-files-found: warn
+          retention-days: 30
