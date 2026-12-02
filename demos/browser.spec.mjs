@@ -40,3 +40,21 @@ test('Demo pages work at mobile widths without horizontal overflow',async({page}
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   }
 });
+
+test('portfolio 3D hero renders and supports reduced motion and keyboard controls', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('http://127.0.0.1:8000/');
+  const canvas=page.locator('#sculpture');
+  await expect(canvas).toBeVisible();
+  await expect(page.locator('#scene-toggle')).toHaveText('Play rotation');
+  const before=await canvas.evaluate(c=>c.toDataURL());
+  await canvas.focus();
+  await page.keyboard.press('ArrowRight');
+  expect(await canvas.evaluate(c=>c.toDataURL())).not.toBe(before);
+  await page.locator('#scene-reset').click();
+  expect(await canvas.evaluate(c=>c.toDataURL())).toBe(before);
+  await expect(page.locator('.diagram')).toHaveCount(6);
+  await expect(page.locator('.console-body')).toContainText('Python · Java · C · C++');
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});
