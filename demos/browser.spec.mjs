@@ -37,7 +37,7 @@ test('Demo pages work at mobile widths without horizontal overflow',async({page}
   await page.setViewportSize({width:390,height:844});
   for(const path of ['proofstack.html','airkeys.html','framebrief.html']){
     await page.goto(base+path);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' should fit viewport').toBeTruthy();
   }
 });
 
@@ -62,4 +62,17 @@ test('workspace showcases all projects with matching demo links and keyboard dep
   await page.setViewportSize({width:390,height:844});
   await expect(page.locator('#ws-stage')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});
+
+test('all six projects have accessible case studies and source-check links', async ({page})=>{
+  await page.goto('http://127.0.0.1:8000/');
+  const cases=page.locator('.case-study');
+  await expect(cases).toHaveCount(6);
+  for(let i=0;i<6;i++){
+    const study=cases.nth(i);
+    await study.locator('summary').click();
+    await expect(study.locator('dt').filter({hasText:'Technical decisions'})).toBeVisible();
+    await expect(study.locator('.case-proof')).toHaveAttribute('href',/^https:\/\/github\.com\//);
+    await study.locator('summary').click();
+  }
 });
