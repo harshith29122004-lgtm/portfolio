@@ -23,6 +23,9 @@ test('Orbit loads real public GitHub analytics',async({page})=>{
 test('SpendSense opens synthetic local demo',async({page})=>{
   await page.goto('https://harshith-spendsense.onrender.com/',{timeout:90000,waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open demo workspace'}).click({timeout:45000});
-  await expect(page.getByText('Synthetic groceries',{exact:true}).first()).toBeVisible({timeout:30000});
+  await expect(page.getByRole('heading',{name:'Recent Transactions'})).toBeVisible({timeout:30000});
+  const sample=await page.evaluate(()=>JSON.parse(localStorage.getItem('transactions_portfolio-demo@example.invalid')||'[]'));
+  expect(sample).toHaveLength(5);
+  expect(sample.some(t=>t.note==='Synthetic groceries')).toBeTruthy();
   await page.screenshot({path:'hosted-evidence/spendsense.png',fullPage:true});
 });
