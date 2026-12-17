@@ -76,3 +76,29 @@ test('all six projects have accessible case studies and source-check links', asy
     await study.locator('summary').click();
   }
 });
+
+test('ProofStack indexes a pasted document and rejects empty keyword searches',async({page})=>{
+ await page.goto(base+'proofstack.html');
+ await page.getByText('Add a text note',{exact:true}).click();
+ await page.locator('#noteName').fill('Operations note');
+ await page.locator('#noteText').fill('Production releases require an approved rollback plan.');
+ await page.getByRole('button',{name:'Index note'}).click();
+ await page.locator('#query').fill('rollback'); await page.getByRole('button',{name:'Find evidence'}).click();
+ await expect(page.locator('#results')).toContainText('approved rollback plan');
+ await page.locator('#query').fill('the and'); await page.getByRole('button',{name:'Find evidence'}).click();
+ await expect(page.locator('#export')).toBeDisabled();
+});
+test('FrameBrief clears old results when a replacement transcript is invalid',async({page})=>{
+ await page.goto(base+'framebrief.html');
+ await page.locator('#sample').click();await page.getByRole('button',{name:'Generate clip plan'}).click();
+ await expect(page.locator('#export')).toBeEnabled();
+ await page.locator('#captionFile').setInputFiles({name:'invalid.srt',mimeType:'text/plain',buffer:Buffer.from('invalid')});
+ await expect(page.locator('#export')).toBeDisabled();
+ await expect(page.locator('#results .clip')).toHaveCount(0);
+});
+test('AirKeys exports typed text',async({page})=>{
+ await page.goto(base+'airkeys.html');
+ await page.locator('#out').fill('Hello');
+ const download=page.waitForEvent('download');await page.locator('#save').click();
+ expect((await download).suggestedFilename()).toBe('airkeys-text.txt');
+});
