@@ -5,7 +5,7 @@ test('capture reproducible portfolio and working demo screenshots', async ({page
   await page.setViewportSize({width:1440,height:1000});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('http://127.0.0.1:8000/');
-  await expect(page.locator('.proof-panel')).toBeVisible();
+  await expect(page.locator('#ws-stage')).toBeVisible();
   await page.screenshot({path:'visual-evidence/01-portfolio-desktop.png'});
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:'visual-evidence/02-portfolio-mobile.png'});
