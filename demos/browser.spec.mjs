@@ -96,3 +96,25 @@ test('AirKeys exports typed text',async({page})=>{
  const download=page.waitForEvent('download');await page.locator('#save').click();
  expect((await download).suggestedFilename()).toBe('airkeys-text.txt');
 });
+
+test('3D project showcase switches actual application captures and supports keyboard rotation', async ({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('http://127.0.0.1:8000/');
+ await expect(page.locator('#ws-stage')).toBeVisible();
+ await expect(page.locator('.ws-tab')).toHaveCount(6);
+ await page.getByRole('button',{name:'Orbit',exact:true}).click();
+ await expect(page.locator('#ws-project-name')).toHaveText('Orbit');
+ await expect(page.locator('#ws-preview-image')).toHaveAttribute('src','assets/screenshots/orbit.webp');
+ await expect.poll(()=>page.locator('#ws-preview-image').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+ await expect(page.locator('#ws-open')).toHaveAttribute('href','https://harshith-orbit-analytics.onrender.com');
+ await page.getByRole('button',{name:'ProofStack',exact:true}).click();
+ await expect(page.locator('#ws-preview-image')).toHaveAttribute('src','assets/screenshots/proofstack.webp');
+ await expect(page.locator('#ws-open')).toHaveAttribute('href','demos/proofstack.html');
+ await page.locator('#ws-stage').focus();await page.keyboard.press('ArrowRight');
+ expect(await page.locator('#ws-assembly').evaluate(e=>e.style.getPropertyValue('--ws-y'))).toBe('3deg');
+ await page.locator('#ws-reset').click();
+ expect(await page.locator('#ws-assembly').evaluate(e=>e.style.getPropertyValue('--ws-y'))).toBe('0deg');
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator('#ws-stage')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});
