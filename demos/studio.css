@@ -6,3 +6,8 @@ button{max-width:100%;overflow-wrap:anywhere}
 .panel{overflow-wrap:anywhere}
 @media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.panel{padding:16px}header .row{max-width:100%}}
 @media(max-width:420px){main{padding:16px}h1{overflow-wrap:anywhere}.row{gap:6px}}
+
+/* Application workspace: compact navigation, readable controls and clear hierarchy. */
+:root{--bg:#f3f5f8;--panel:#fff;--line:#d6dee9;--ink:#172334;--muted:#526174;--accent:#166b76;color-scheme:light}
+body{background:var(--bg)}main{max-width:1440px;padding:28px clamp(16px,4vw,56px)}header{padding:14px 0 20px}h1{font-size:clamp(28px,3vw,38px);letter-spacing:-1px;margin:34px 0 6px}h1+p{max-width:78ch;margin:0 0 20px}.layout{gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:start}.panel{box-shadow:0 2px 8px #17233408;min-height:260px;border-radius:10px;padding:24px}h2{font-size:20px}.label{letter-spacing:.06em;font-size:11px;margin-bottom:6px}input,textarea{background:#fafbfd;border-color:#b8c5d4;color:var(--ink)}button{background:#fff;color:var(--ink);border-color:#b8c5d4}button:hover:not(:disabled){background:#e8eef5}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button.primary:hover:not(:disabled){background:#125660}.status{background:#edf2f6;padding:10px 12px;border-radius:6px;font-size:13px}.item{padding:16px 0}.item p{white-space:pre-wrap}.paste-panel{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.paste-panel summary{cursor:pointer;font-weight:650}.stage .small{color:#fff}.keys button.hover{color:#fff}.footer{margin-top:28px}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.panel{padding:16px;min-height:0}main{padding:20px 14px}}
