@@ -1,7 +1,10 @@
 export function parseTime(s) {
+  if(typeof s!=='string') return NaN;
   const parts=s.trim().replace(',','.').split(':');
   if(parts.length<2||parts.length>3||!parts.every(p=>/^\d+(?:\.\d+)?$/.test(p))) return NaN;
+  if(!parts.slice(0,-1).every(p=>/^\d+$/.test(p))) return NaN;
   const nums=parts.map(Number);
+  if(!nums.every(Number.isFinite)) return NaN;
   if(nums.at(-1)>=60||nums.at(-2)>=60) return NaN;
   return nums.reduce((a,n)=>a*60+n,0);
 }
