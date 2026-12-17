@@ -42,26 +42,20 @@ test('Demo pages work at mobile widths without horizontal overflow',async({page}
 });
 
 
-test('workspace showcases all projects with matching demo links and keyboard depth controls', async ({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('http://127.0.0.1:8000/');
-  await expect(page.locator('#ws-stage')).toBeVisible();
-  await expect(page.locator('.ws-tab')).toHaveCount(6);
-  await page.getByRole('button',{name:'02 Orbit'}).click();
-  await expect(page.locator('#ws-project-name')).toHaveText('Orbit');
-  await expect(page.locator('#ws-open')).toHaveAttribute('href','https://harshith-orbit-analytics.onrender.com');
-  await page.getByRole('button',{name:'03 ProofStack'}).click();
-  await expect(page.locator('#ws-open')).toHaveAttribute('href','demos/proofstack.html');
-  await page.locator('#ws-stage').focus();
-  await page.keyboard.press('ArrowRight');
-  expect(await page.locator('#ws-assembly').evaluate(e=>e.style.getPropertyValue('--ws-y'))).toBe('3deg');
-  await page.locator('#ws-reset').click();
-  expect(await page.locator('#ws-assembly').evaluate(e=>e.style.getPropertyValue('--ws-y'))).toBe('0deg');
-  await expect(page.locator('.diagram')).toHaveCount(6);
-  await expect(page.locator('.console-body')).toContainText('Python · Java · C · C++');
-  await page.setViewportSize({width:390,height:844});
-  await expect(page.locator('#ws-stage')).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+test('portfolio exposes six working application links and source links',async ({page})=>{
+ await page.goto('http://127.0.0.1:8000/');
+ await expect(page.locator('#hero-title')).toHaveText('Harshith D S');
+ await expect(page.locator('.project-card')).toHaveCount(6);
+ await expect(page.locator('#atlas .app-link')).toHaveAttribute('href','https://harshith-company-research-agent.onrender.com');
+ await expect(page.locator('#orbit .app-link')).toHaveAttribute('href','https://harshith-orbit-analytics.onrender.com');
+ await expect(page.locator('#proofstack .app-link')).toHaveAttribute('href','demos/proofstack.html');
+ await expect(page.locator('.source-link')).toHaveCount(6);
+ await expect(page.locator('.diagram')).toHaveCount(6);
+ await expect(page.locator('.tech-grid')).toContainText('Python · Java · C · C++');
+ for (const width of [390,768,1440]) {
+   await page.setViewportSize({width,height:900});
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
 });
 
 test('all six projects have accessible case studies and source-check links', async ({page})=>{
